@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}New Order{% endblock %}
+{% block content %}
+<h1>Order List</h1>
+<div class="cols">
+<div>
+<div class="tabs"><a class="{% if not cat %}on{% endif %}" href="{% url 'order_new' %}">All Items</a>{% for c in cats %}<a class="{% if cat == c %}on{% endif %}" href="{% url 'order_new' %}?cat={{ c|urlencode }}">{{ c }}</a>{% endfor %}</div>
+<div class="mgrid">
+{% for m in menu %}<div class="card mcard"><div class="mimg">{{ m.emoji }}</div><h3>{{ m.name }}</h3>
+<div class="price">&#8377;{{ m.price }}</div><small>{% if m.stock == 0 %}Out of stock{% elif m.low_stock %}Only {{ m.stock }} left{% else %}{{ m.stock }} in stock{% endif %}</small>
+<form method="post" action="{% url 'cart_add' m.pk %}">{% csrf_token %}<button class="btn" type="submit"{% if m.stock == 0 %} disabled{% endif %}>Add to cart</button></form></div>
+{% empty %}<p class="muted">No items found.</p>{% endfor %}
+</div></div>
+<div class="card"><h3>Current Order</h3>
+{% for l in lines %}<div class="row"><span class="ic sq">{{ l.item.emoji }}</span><div class="grow"><b>{{ l.item.name }}</b><small>&#8377;{{ l.total }}</small></div>
+<div class="qty"><form method="post" action="{% url 'cart_remove' l.item.pk %}">{% csrf_token %}<button class="btn ghost sm" type="submit">&minus;</button></form><b>{{ l.qty }}</b>
+<form method="post" action="{% url 'cart_add' l.item.pk %}">{% csrf_token %}<button class="btn ghost sm" type="submit">+</button></form></div></div>
+{% empty %}<p class="muted">Your cart is empty. Add items from the menu.</p>{% endfor %}
+{% if lines %}<div style="margin-top:12px"><div class="sum"><span>Subtotal</span><span>&#8377;{{ subtotal }}</span></div>
+<div class="sum"><span>Tax (5%)</span><span>&#8377;{{ tax }}</span></div><div class="sum"><span>Service charge (5%)</span><span>&#8377;{{ service }}</span></div>
+<div class="sum total"><span>Total</span><span>&#8377;{{ total }}</span></div></div>
+<form method="post" action="{% url 'place_order' %}" style="margin-top:12px">{% csrf_token %}
+<p><label>Table</label><select name="table">{% for t in tables %}<option value="{{ t.pk }}">Table {{ t.number }} ({{ t.seats }} seats)</option>{% empty %}<option value="">No table free</option>{% endfor %}</select></p>
+<p><label>Guests</label><input type="number" name="guests" min="1" value="2"></p>
+<button class="btn wide" type="submit">Place Order</button></form>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<div class="card tscroll"><table>
+<tr><th>Order</th><th>Table</th><th>Items</th><th>Time</th><th>Status</th><th>Total</th><th></th></tr>
+{% for o in orders %}<tr><td>#{{ o.pk }}</td><td>T{{ o.table.number }}</td><td>{{ o.summary }}</td><td>{{ o.created_at|date:"d M, h:i A" }}</td>
+<td><span class="pill {{ o.pill }}">{{ o.get_status_display }}</span></td><td>&#8377;{{ o.total }}</td>
+<td>{% if o.status != 'complete' %}<form method="post" action="{% url 'order_advance' o.pk %}">{% csrf_token %}<button class="btn ghost sm" type="submit">Next step &rarr;</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No orders yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

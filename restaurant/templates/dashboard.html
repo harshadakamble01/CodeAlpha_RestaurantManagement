@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+<div class="card stat"><div><small>Today's Revenue</small><b>&#8377;{{ revenue }}</b><em>today</em></div></div>
+<div class="card stat"><div><small>Total Orders</small><b>{{ n_orders }}</b><em>placed today</em></div></div>
+<div class="card stat"><div><small>Avg Ticket</small><b>&#8377;{{ avg }}</b><em>per order</em></div></div>
+<div class="card stat"><div><small>Guests Served</small><b>{{ guests }}</b><em>today</em></div></div>
+</div>
+<div class="cols">
+<div class="card"><h3>Sales Performance <small>(last 7 days)</small></h3>
+<svg class="line" viewBox="0 0 300 110" preserveAspectRatio="none"><polygon points="0,110 {{ pts }} 300,110" fill="#ffe9dc"/><polyline points="{{ pts }}" fill="none" stroke="#f26b1d" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+<div class="axis">{% for d in day_labels %}<span>{{ d }}</span>{% endfor %}</div></div>
+<div class="card"><h3>Table Management</h3>
+<div class="tgrid">{% for t in tables %}<div class="tbl {{ t.status }}"><b>Table {{ t.number }}</b><small>{{ t.get_status_display }}<br>{{ t.seats }} seats</small></div>{% endfor %}</div></div>
+</div>
+<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+<div class="card"><h3>Top Selling Items</h3>
+{% for i in top_items %}<div class="row"><span class="ic sq">{{ i.emoji }}</span><div class="grow"><b>{{ i.name }}</b><small>{{ i.qty }} sold</small></div><b>&#8377;{{ i.amount }}</b></div>{% empty %}<p class="muted">No sales yet.</p>{% endfor %}</div>
+<div class="card tscroll"><h3>Recent Orders</h3><table>
+<tr><th>Order</th><th>Table</th><th>Items</th><th>Time</th><th>Status</th><th>Total</th></tr>
+{% for o in recent %}<tr><td>#{{ o.pk }}</td><td>T{{ o.table.number }}</td><td>{{ o.summary }}</td><td>{{ o.created_at|date:"h:i A" }}</td><td><span class="pill {{ o.pill }}">{{ o.get_status_display }}</span></td><td>&#8377;{{ o.total }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No orders yet.</td></tr>{% endfor %}</table></div>
+</div>
+{% if low_stock %}<div class="card"><h3>Stock alerts</h3>{% for m in low_stock %}<span class="pill err">{{ m.name }}: {{ m.stock }} left</span> {% endfor %}</div>{% endif %}
+{% endblock %}

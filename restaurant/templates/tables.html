@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tables{% endblock %}
+{% block content %}
+<h1>Tables</h1>
+<div class="egrid">
+{% for t in tables %}<div class="card"><div class="tbl {{ t.status }}"><b>Table {{ t.number }}</b><small>{{ t.get_status_display }}<br>{{ t.seats }} seats</small></div>
+{% if t.status == 'available' %}<form method="post" action="{% url 'table_set' t.pk %}" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="status" value="reserved"><button class="btn ghost sm" type="submit">Reserve</button></form>
+{% elif t.status == 'reserved' %}<form method="post" action="{% url 'table_set' t.pk %}" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="status" value="available"><button class="btn ghost sm" type="submit">Release</button></form>
+{% else %}<p class="muted" style="margin:10px 0 0">Has an active order</p>{% endif %}</div>
+{% endfor %}</div>
+{% endblock %}
